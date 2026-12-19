@@ -1,0 +1,36 @@
+name: Build LAST SIGNAL IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -q LastSignal-Upload.zip -d .
+
+      - name: Build iOS app
+        run: |
+          xcodebuild \
+            -project LastSignal/LastSignal.xcodeproj \
+            -scheme LastSignal \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Create IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/LastSignal.app Payload/
+          zip -r LastSignal-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LastSignal-IPA
+          path: LastSignal-unsigned.ipa
