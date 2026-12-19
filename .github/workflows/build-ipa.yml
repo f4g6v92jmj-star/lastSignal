@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip -q LastSignal-Upload.zip -d .
+        run: unzip -q LastSignal-3D-Update.zip -d .
 
       - name: Build iOS app
         run: |
